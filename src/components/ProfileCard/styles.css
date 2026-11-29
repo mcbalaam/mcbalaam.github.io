@@ -3,11 +3,7 @@
 		width: calc(100% + 40px);
 		margin: -20px -20px 30px -20px;
 		height: 100px;
-		background-image: url("/delta-rune-maker.webp");
-		background-image: image-set(
-			url("/delta-rune-maker.avif") type("image/avif"),
-			url("/delta-rune-maker.webp") type("image/webp")
-		);
+		background-image: url("/images/delta-rune-maker.webp");
 		background-position: center;
 		background-size: cover;
 		background-repeat: no-repeat;

@@ -5,13 +5,13 @@ import ColorPicker from "../ColorPicker";
 import Reaction from "../Reaction";
 import StatusBubble from "../StatusBubble";
 import { VanityOverlay, type ProfileCardProps } from "../profileCardShared";
-import github from "/github-tile.svg";
-import steam from "/steampowered-tile.svg";
-import robust from "/robust.webp";
-import soundcloud from "/soundcloud.webp";
-import kofi from "/kofi.webp";
-import cloudtips from "/cloudtips.png";
-import pfp from "/mcbalaam.webp";
+import github from "/images/github-tile.webp";
+import steam from "/images/steampowered-tile.webp";
+import robust from "/images/robust.webp";
+import soundcloud from "/images/soundcloud.webp";
+import kofi from "/images/kofi.webp";
+import cloudtips from "/images/cloudtips.webp";
+import pfp from "/images/mcbalaam.webp";
 import "./styles.css";
 
 export default function ProfileCard({

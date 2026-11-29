@@ -7,12 +7,12 @@ import { CircleCheck, CircleX } from "lucide-react";
 
 import "@mcbalaam/razdor-ui/dist/index.css";
 
-import react from "/react.webp";
-import typescript from "/typescript.webp";
-import docker from "/docker.webp";
-import gatus from "/gatus.webp";
-import ansible from "/vscode-ansible.webp";
-import go from "/golang.webp";
+import react from "/images/react.webp";
+import typescript from "/images/typescript.webp";
+import docker from "/images/docker.webp";
+import gatus from "/images/gatus.webp";
+import ansible from "/images/vscode-ansible.webp";
+import go from "/images/golang.webp";
 
 import {
 	ModalPopup,
@@ -404,7 +404,6 @@ export function App() {
 				onLoginError={handleLoginError}
 				onLogoutSuccess={handleLogoutSuccess}
 				onLogoutError={handleLogoutError}
-				onAuthChange={() => {}}
 			/>
 			<br></br>
 			<SignList

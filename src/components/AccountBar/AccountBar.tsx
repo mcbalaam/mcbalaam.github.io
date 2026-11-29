@@ -3,25 +3,17 @@ import {
   signInWithGitHub,
   signOut,
   getCurrentSession,
-  isAuthenticated,
+  completeGitHubSignIn,
+  type UserSession,
 } from "../../requests";
 import "./styles.css";
 
 import { useT } from "../../translate";
 import { LogOut } from "lucide-react";
-import github from "/github-tile.svg";
+import github from "/images/github-tile.webp";
 import { Button } from "@mcbalaam/razdor-ui"
 
 interface AuthButtonsProps {
-  onAuthChange?: (isAuthenticated: boolean) => void;
-  onLoginSuccess?: () => void;
-  onLoginError?: (errorMessage: string) => void;
-  onLogoutSuccess?: () => void;
-  onLogoutError?: (errorMessage: string) => void;
-}
-
-interface AuthButtonsProps {
-  onAuthChange?: (isAuthenticated: boolean) => void;
   onLoginSuccess?: () => void;
   onLoginError?: (errorMessage: string) => void;
   onLogoutSuccess?: () => void;
@@ -29,7 +21,6 @@ interface AuthButtonsProps {
 }
 
 function AuthButtons({
-  onAuthChange,
   onLoginSuccess,
   onLoginError,
   onLogoutSuccess,
@@ -37,71 +28,27 @@ function AuthButtons({
 }: AuthButtonsProps) {
   const t = useT();
   const [isLoading, setIsLoading] = useState(false);
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<UserSession | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
-  const [previousAuth, setPreviousAuth] = useState<boolean | null>(null);
 
   useEffect(() => {
-    checkAuthStatus();
-  }, []);
-
-  useEffect(() => {
-    const handleHashChange = () => {
-      checkAuthStatus();
-    };
-
-    window.addEventListener("hashchange", handleHashChange);
-
-    const checkOnLoad = () => {
-      if (
-        window.location.hash.includes("access_token") ||
-        window.location.hash.includes("error")
-      ) {
-        checkAuthStatus();
+    let active = true;
+    const initialize = async () => {
+      let signedIn = false;
+      try {
+        signedIn = await completeGitHubSignIn();
+      } catch (error) {
+        if (active) onLoginError?.(error instanceof Error ? error.message : "Failed to sign in with GitHub");
       }
-    };
-
-    setTimeout(checkOnLoad, 100);
-    return () => {
-      window.removeEventListener("hashchange", handleHashChange);
-    };
-  }, []);
-
-  const checkAuthStatus = async () => {
-    try {
-      const authenticated = await isAuthenticated();
-
-      if (authenticated && previousAuth === false) {
-        if (onLoginSuccess) {
-          onLoginSuccess();
-        }
-      }
-
-      if (authenticated) {
-        const session = await getCurrentSession();
-        setUser(session);
-        if (onAuthChange) {
-          onAuthChange(true);
-        }
-      } else {
-        setUser(null);
-        if (onAuthChange) {
-          onAuthChange(false);
-        }
-      }
-
-      setPreviousAuth(authenticated);
-    } catch (err) {
-      console.error("Error checking auth status:", err);
-      setUser(null);
-      if (onAuthChange) {
-        onAuthChange(false);
-      }
-      setPreviousAuth(false);
-    } finally {
+      const session = await getCurrentSession();
+      if (!active) return;
+      setUser(session);
       setAuthChecked(true);
-    }
-  };
+      if (signedIn && session) onLoginSuccess?.();
+    };
+    void initialize();
+    return () => { active = false; };
+  }, []);
 
   const handleGitHubLogin = async () => {
     setIsLoading(true);
@@ -123,12 +70,7 @@ function AuthButtons({
     try {
       await signOut();
       setUser(null);
-      if (onAuthChange) {
-        onAuthChange(false);
-      }
-      if (onLogoutSuccess) {
-        onLogoutSuccess();
-      }
+      onLogoutSuccess?.();
     } catch (err) {
       console.error("Logout failed:", err);
       const errorMessage =

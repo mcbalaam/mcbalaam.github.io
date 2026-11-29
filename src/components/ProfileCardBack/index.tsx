@@ -1,21 +1,10 @@
 import { useEffect, useRef } from "preact/hooks";
 import {
 	X,
-	QrCode,
 } from "lucide-react";
-import { Badge, Button, Card, Timestamp, Tooltip } from "@mcbalaam/razdor-ui";
+import { Card } from "@mcbalaam/razdor-ui";
 import { useT } from "../../translate";
-import ColorPicker from "../ColorPicker";
-import Reaction from "../Reaction";
-import StatusBubble from "../StatusBubble";
-import { VanityOverlay, type ProfileCardProps } from "../profileCardShared";
-import github from "/github-tile.svg";
-import steam from "/steampowered-tile.svg";
-import robust from "/robust.webp";
-import soundcloud from "/soundcloud.webp";
-import kofi from "/kofi.webp";
-import cloudtips from "/cloudtips.png";
-import pfp from "/mcbalaam.webp";
+import pfp from "/images/mcbalaam.webp";
 import "./styles.css";
 import { QrcodeSVG } from "react-qrcode-pretty";
 
@@ -42,7 +31,7 @@ export default function ProfileCardBack({
 		if (!card || !face) return;
 
 		const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-		const hit = new Audio("/multhit1.ogg");
+		const hit = new Audio("/sounds/multhit1.ogg");
 		hit.preservesPitch = false;
 		let swing: Animation | undefined;
 		let multAnimation: Animation | undefined;

@@ -24,7 +24,6 @@
     "@noble/curves": "^2.0.1",
     "@noble/hashes": "^2.0.1",
     "@preact/preset-vite": "^2.10.6",
-    "@supabase/auth-js": "^2.119.0",
     "@supabase/postgrest-js": "^2.119.0",
     "lucide-react": "^1.56.0",
     "ogl": "^1.0.11",

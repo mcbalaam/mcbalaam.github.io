@@ -1,4 +1,3 @@
-import { GoTrueClient } from "@supabase/auth-js";
 import { PostgrestClient } from "@supabase/postgrest-js";
 import {
   SUPABASE_URL,
@@ -7,6 +6,7 @@ import {
 } from "../config";
 
 import { Crypto } from "./crypto";
+import { createAuthClient } from "./auth";
 
 export interface Sign {
   id: number;
@@ -56,42 +56,18 @@ const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 const _supabaseUrl = supabaseUrl || "https://placeholder.supabase.co";
 const _supabaseAnonKey = supabaseAnonKey || "placeholder-anon-key";
 
-export const auth = new GoTrueClient({
-  url: `${_supabaseUrl}/auth/v1`,
-  headers: {
-    apikey: _supabaseAnonKey,
-    "X-Client-Info": "auth-js/2.86.0",
-  },
-  persistSession: true,
-  autoRefreshToken: true,
-  detectSessionInUrl: true,
-  flowType: "pkce",
-  storageKey: "supabase.auth.token",
-});
+const { getAuthenticatedContext, completeGitHubSignIn, signInWithGitHub, signOut } =
+  createAuthClient(supabaseUrl, supabaseAnonKey);
 
-export const db = new PostgrestClient(`${_supabaseUrl}/rest/v1`, {
+export { completeGitHubSignIn, signInWithGitHub, signOut };
+
+const db = new PostgrestClient(`${_supabaseUrl}/rest/v1`, {
   headers: {
     apikey: _supabaseAnonKey,
     Authorization: `Bearer ${_supabaseAnonKey}`,
     "X-Client-Info": "postgrest-js/2.86.0",
   },
 });
-
-async function syncAuthToken() {
-  const { data } = await auth.getSession();
-  const token = data.session?.access_token ?? _supabaseAnonKey;
-  db.headers = {
-    ...db.headers,
-    // @ts-expect-error
-    apikey: _supabaseAnonKey,
-    Authorization: `Bearer ${token}`,
-  };
-}
-
-async function getUser() {
-  const { data } = await auth.getUser();
-  return data.user;
-}
 
 // ---- fetchWithRetry (оставлен как был) ----
 async function fetchWithRetry(
@@ -194,18 +170,18 @@ export class SignManager {
   }
 
   static async createSign(formData: SignFormData): Promise<Sign> {
-    await syncAuthToken();
-    const user = await getUser();
-
-    if (!user) {
+    const context = await getAuthenticatedContext();
+    if (!context) {
       throw new Error("User must be authenticated to create a sign");
     }
+    const { user, authorization } = context;
 
     const { data: blacklistData, error: blacklistError } = await db
       .from("blacklist")
       .select("id")
       .eq("user_id", user.id)
-      .maybeSingle();
+      .maybeSingle()
+      .setHeader("Authorization", authorization);
 
     if (!blacklistError && blacklistData) {
       throw new Error("User is blacklisted and cannot create signs");
@@ -214,7 +190,8 @@ export class SignManager {
     const { data: existingSigns, error: existingError } = await db
       .from("signs")
       .select("id")
-      .eq("user_id", user.id);
+      .eq("user_id", user.id)
+      .setHeader("Authorization", authorization);
 
     if (!existingError && existingSigns && existingSigns.length > 0) {
       throw new Error("User has already created a sign");
@@ -251,7 +228,8 @@ export class SignManager {
       .from("signs")
       .insert([signData])
       .select()
-      .single();
+      .single()
+      .setHeader("Authorization", authorization);
 
     if (error) {
       console.error("Error creating sign:", error);
@@ -266,18 +244,18 @@ export class SignManager {
     reason?: string;
   }> {
     try {
-      await syncAuthToken();
-      const user = await getUser();
-
-      if (!user) {
+      const context = await getAuthenticatedContext();
+      if (!context) {
         return { canCreate: false, reason: "auth.notAuthenticated" };
       }
+      const { user, authorization } = context;
 
       const { data: blacklistData, error: blacklistError } = await db
         .from("blacklist")
         .select("id")
         .eq("user_id", user.id)
-        .maybeSingle();
+        .maybeSingle()
+        .setHeader("Authorization", authorization);
 
       if (!blacklistError && blacklistData) {
         return { canCreate: false, reason: "sign.blacklisted" };
@@ -286,7 +264,8 @@ export class SignManager {
       const { data: existingSigns, error: existingError } = await db
         .from("signs")
         .select("id")
-        .eq("user_id", user.id);
+        .eq("user_id", user.id)
+        .setHeader("Authorization", authorization);
 
       if (!existingError && existingSigns && existingSigns.length > 0) {
         return { canCreate: false, reason: "sign.alreadyLeft" };
@@ -301,18 +280,18 @@ export class SignManager {
 
   static async getUserSigns(): Promise<SignWithVerification[]> {
     try {
-      await syncAuthToken();
-      const user = await getUser();
-
-      if (!user) {
+      const context = await getAuthenticatedContext();
+      if (!context) {
         return [];
       }
+      const { user, authorization } = context;
 
       const { data, error } = await db
         .from("signs")
         .select("*")
         .eq("user_id", user.id)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .setHeader("Authorization", authorization);
 
       if (error) {
         console.error("Error fetching user signs:", error);
@@ -338,12 +317,11 @@ export class SignManager {
     signId: number,
     updates: Partial<SignFormData>,
   ): Promise<Sign> {
-    await syncAuthToken();
-    const user = await getUser();
-
-    if (!user) {
+    const context = await getAuthenticatedContext();
+    if (!context) {
       throw new Error("User must be authenticated to update a sign");
     }
+    const { user, authorization } = context;
 
     const { data, error } = await db
       .from("signs")
@@ -351,7 +329,8 @@ export class SignManager {
       .eq("id", signId)
       .eq("user_id", user.id)
       .select()
-      .single();
+      .single()
+      .setHeader("Authorization", authorization);
 
     if (error) {
       console.error("Error updating sign:", error);
@@ -362,12 +341,11 @@ export class SignManager {
   }
 
   static async deleteSign(signId: number): Promise<void> {
-    await syncAuthToken();
-    const user = await getUser();
-
-    if (!user) {
+    const context = await getAuthenticatedContext();
+    if (!context) {
       throw new Error("User must be authenticated to delete a sign");
     }
+    const { user, authorization } = context;
 
     const userMetadata = user.user_metadata ?? {};
     const githubUsername = userMetadata?.github_username;
@@ -380,7 +358,10 @@ export class SignManager {
       query = query.eq("user_id", user.id);
     }
 
-    const { error } = await query;
+    const { error } = await query
+      .select("id")
+      .single()
+      .setHeader("Authorization", authorization);
 
     if (error) {
       console.error("Error deleting sign:", error);
@@ -392,12 +373,11 @@ export class SignManager {
     signId: number,
     approved: boolean,
   ): Promise<Sign> {
-    await syncAuthToken();
-    const user = await getUser();
-
-    if (!user) {
+    const context = await getAuthenticatedContext();
+    if (!context) {
       throw new Error("User must be authenticated");
     }
+    const { user, authorization } = context;
 
     const userMetadata = user.user_metadata ?? {};
     const githubUsername = userMetadata?.github_username;
@@ -412,7 +392,8 @@ export class SignManager {
       .update({ approved })
       .eq("id", signId)
       .select()
-      .single();
+      .single()
+      .setHeader("Authorization", authorization);
 
     if (error) {
       console.error("Error toggling approval:", error);
@@ -423,12 +404,11 @@ export class SignManager {
   }
 
   static async adminRemoveComment(signId: number): Promise<Sign> {
-    await syncAuthToken();
-    const user = await getUser();
-
-    if (!user) {
+    const context = await getAuthenticatedContext();
+    if (!context) {
       throw new Error("User must be authenticated");
     }
+    const { user, authorization } = context;
 
     const userMetadata = user.user_metadata ?? {};
     const githubUsername = userMetadata?.github_username;
@@ -443,7 +423,8 @@ export class SignManager {
       .update({ message: null })
       .eq("id", signId)
       .select()
-      .single();
+      .single()
+      .setHeader("Authorization", authorization);
 
     if (error) {
       console.error("Error removing comment:", error);
@@ -454,73 +435,22 @@ export class SignManager {
   }
 }
 
-export class AuthManager {
-  static async signInWithGitHub() {
-    const { data, error } = await auth.signInWithOAuth({
-      provider: "github",
-      options: {
-        redirectTo: window.location.origin,
-        scopes: "user:email,read:user",
-        queryParams: {
-          access_type: "offline",
-          prompt: "consent",
-        },
-      },
-    });
-
-    if (error) {
-      console.error("Error signing in with GitHub:", error);
-      throw error;
-    }
-
-    return data;
-  }
-
-  static async signOut() {
-    const { error } = await auth.signOut();
-
-    if (error) {
-      console.error("Error signing out:", error);
-      throw error;
-    }
-  }
-
-  static async getCurrentSession(): Promise<UserSession | null> {
-    try {
-      const { data } = await auth.getUser();
-      const user = data.user;
-
-      if (!user) {
-        return null;
-      }
-
-      const userMetadata = user.user_metadata ?? {};
-      const githubUsername = userMetadata?.user_name;
-      const githubAvatar = userMetadata?.avatar_url || userMetadata?.picture;
-      const isAdmin = !!(
-        adminGithubUsername && githubUsername === adminGithubUsername
-      );
-
-      return {
-        id: user.id,
-        github_username: githubUsername,
-        github_avatar: githubAvatar,
-        is_admin: isAdmin,
-      };
-    } catch (error: any) {
-      console.error("Network error getting user session:", error);
-      return null;
-    }
-  }
-
-  static async isAuthenticated(): Promise<boolean> {
-    try {
-      const { data } = await auth.getUser();
-      return !!data.user;
-    } catch (error: any) {
-      console.error("Network error checking authentication:", error);
-      return false;
-    }
+export async function getCurrentSession(): Promise<UserSession | null> {
+  try {
+    const context = await getAuthenticatedContext();
+    if (!context) return null;
+    const { user } = context;
+    const metadata = user.user_metadata;
+    const githubUsername = metadata?.user_name;
+    return {
+      id: user.id,
+      github_username: githubUsername,
+      github_avatar: metadata?.avatar_url || metadata?.picture,
+      is_admin: Boolean(adminGithubUsername && githubUsername === adminGithubUsername),
+    };
+  } catch (error) {
+    console.error("Error getting user session:", error);
+    return null;
   }
 }
 
@@ -583,10 +513,8 @@ export class StatusManager {
     status?: string,
     vanityId?: string | null,
   ): Promise<UserStatus> {
-    await syncAuthToken();
-    const user = await getUser();
-
-    if (!user) {
+    const context = await getAuthenticatedContext();
+    if (!context) {
       throw new Error("User must be authenticated to update status");
     }
 
@@ -599,7 +527,8 @@ export class StatusManager {
       .update(updates)
       .eq("id", 1)
       .select("status, vanity_id, updated_at")
-      .single();
+      .single()
+      .setHeader("Authorization", context.authorization);
 
     if (error) {
       console.error("Error updating status:", error);
@@ -613,18 +542,8 @@ export class StatusManager {
     canUpdate: boolean;
     currentStatus: UserStatus | null;
   }> {
-    const user = await getUser();
-
-    if (!user) {
-      return { canUpdate: false, currentStatus: null };
-    }
-
-    const userMetadata = user.user_metadata ?? {};
-    const githubUsername = userMetadata?.user_name;
-    const isAdmin =
-      adminGithubUsername && githubUsername === adminGithubUsername;
-
-    if (!isAdmin) {
+    const session = await getCurrentSession();
+    if (!session?.is_admin) {
       return { canUpdate: false, currentStatus: null };
     }
 
@@ -693,11 +612,6 @@ export const deleteSign = SignManager.deleteSign;
 export const adminToggleApproval = SignManager.adminToggleApproval;
 export const adminRemoveComment = SignManager.adminRemoveComment;
 export const canUserCreateSign = SignManager.canUserCreateSign;
-
-export const signInWithGitHub = AuthManager.signInWithGitHub;
-export const signOut = AuthManager.signOut;
-export const getCurrentSession = AuthManager.getCurrentSession;
-export const isAuthenticated = AuthManager.isAuthenticated;
 
 export const getStatus = StatusManager.getStatus;
 export const updateStatus = StatusManager.updateStatus;

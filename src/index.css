@@ -1,18 +1,18 @@
 @font-face {
 	font-family: FiraCode;
-	src: url("/FiraCode-Light.woff2") format("woff2");
+	src: url("/fonts/firacode.woff2") format("woff2");
 	font-display: swap;
 }
 
 @font-face {
 	font-family: "Twemoji";
-	src: url("/Twemoji.woff2") format("woff2");
+	src: url("/fonts/Twemoji.woff2") format("woff2");
 	font-display: swap;
 }
 
 @font-face {
 	font-family: "Geologica";
-	src: url("/geologica.woff2") format("woff2");
+	src: url("/fonts/geologica.woff2") format("woff2");
 	font-display: swap;
 }
 
