@@ -14,6 +14,8 @@ discussBounty = "Связаться со мной"
 openTelegram = "Открыть Telegram"
 showProfileBack = "Перевернуть карточку профиля"
 showProfileFront = "Вернуться к профилю"
+selfhost = "Что в моей лабе"
+terraform = "Мой Terraform (OpenTofu) конфиг"
 
 [auth]
 inProgress = "Входим..."
@@ -84,3 +86,10 @@ monitoring = "Настроил мониторинг за своими серви
 empty = "Пока пусто"
 error = "Не удалось загрузить RSS"
 copied = "Ссылка скопирована!"
+
+[serviceStatus]
+label = "Статус сервисов"
+loading = "Загрузка…"
+noData = "n/a"
+unhealthy = "n/a"
+milliseconds = "мс"

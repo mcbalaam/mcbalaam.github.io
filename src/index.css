@@ -29,9 +29,8 @@
 }
 
 svg.lucide {
-  stroke-width: 3;
+	stroke-width: 3;
 }
-
 
 .tooltip-text {
 	font-family: Geologica !important;
@@ -42,7 +41,6 @@ svg.lucide {
 	font-family: Geologica !important;
 	font-weight: 300;
 }
-
 
 .fancy-button {
 	font-family: Geologica !important;

@@ -6,6 +6,7 @@ import misfortune from "/images/mis-fortune.webp";
 import react from "/images/react.webp";
 import typescript from "/images/typescript.webp";
 import go from "/images/golang.webp";
+import picoRss from "/images/pico.webp";
 import ebitter from "/images/bitter.webp";
 import github from "/images/github-tile.webp";
 import { ArrowUpRight, Play } from "lucide-react";
@@ -52,7 +53,7 @@ export default function RepoTab({ showUsageArrows }: { showUsageArrows: boolean 
       <span className="repotab-card" data-usage-target="#rss-title">
         <span style={{ display: "flex", flexDirection: "row" }}>
           <span style={{ flex: 1 }}>
-            <Badge href="https://www.github.com/mcbalaam/pico-rss" src={go}>
+            <Badge href="https://www.github.com/mcbalaam/pico-rss" src={picoRss}>
               pico-rss{" "}
               <ArrowUpRight size={12} />
             </Badge>

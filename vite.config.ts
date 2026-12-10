@@ -1,6 +1,8 @@
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import { visualizer } from 'rollup-plugin-visualizer'
 import preact from "@preact/preset-vite";
+import { getServiceStatuses } from "./server/gatus";
+import { serviceStatusPath } from "./src/service-status";
 
 function stripRazdorFontFace(): Plugin {
   return {
@@ -13,6 +15,31 @@ function stripRazdorFontFace(): Plugin {
   };
 }
 
+function serviceStatusDevApi(): Plugin {
+  return {
+    name: "service-status-dev-api",
+    configureServer(server) {
+      const { mode, envDir } = server.config;
+      const { GATUS_URL } = loadEnv(mode, envDir, "GATUS_URL");
+      server.middlewares.use(async (request, response, next) => {
+        if (request.method !== "GET" || request.url?.split("?", 1)[0] !== serviceStatusPath) {
+          return next();
+        }
+
+        try {
+          const status = await getServiceStatuses(GATUS_URL);
+          const body = await status.text();
+          response.statusCode = status.status;
+          status.headers.forEach((value, name) => response.setHeader(name, value));
+          response.end(body);
+        } catch (error) {
+          next(error);
+        }
+      });
+    },
+  };
+}
+
 export default defineConfig({
   resolve: {
     dedupe: ["react", "react-dom", "lucide-react"],
@@ -20,8 +47,9 @@ export default defineConfig({
   optimizeDeps: { exclude: ["@mcbalaam/razdor-ui"] },
   plugins: [
     stripRazdorFontFace(),
+    serviceStatusDevApi(),
     preact(),
-    visualizer({ open: true }),
+    visualizer(),
   ],
   esbuild: {
     drop: ['console', 'debugger'],

@@ -1,0 +1,12 @@
+.git
+.github
+.env*
+!.env
+/config.ts
+/config.toml
+node_modules
+dist
+out
+locales/generated
+stats.html
+coverage

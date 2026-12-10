@@ -14,6 +14,8 @@ discussBounty = "Contact me"
 openTelegram = "Open Telegram"
 showProfileBack = "Flip profile card"
 showProfileFront = "Return to profile"
+selfhost = "What's in my lab"
+terraform = "My Terraform (OpenTofu) config"
 
 [auth]
 inProgress = "Logging in..."
@@ -84,3 +86,10 @@ monitoring = "My server is monitored by Gatus and alerting is set up through Ntf
 empty = "No posts yet"
 error = "Failed to load RSS"
 copied = "Link copied!"
+
+[serviceStatus]
+label = "Service status"
+loading = "Loading…"
+noData = "n/a"
+unhealthy = "n/a"
+milliseconds = "ms"

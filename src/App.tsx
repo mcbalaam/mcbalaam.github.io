@@ -26,6 +26,7 @@ import SignForm from "./components/SignForm/SignForm";
 import RepoTab from "./components/RepoTab";
 import GitHubActivity from "./components/GitHubActivity";
 import StackInfo from "./components/StackInfo";
+import ServiceStatusRow, { useServiceStatuses } from "./components/ServiceStatusRow";
 import Balatro from "./components/Balatro";
 import RssFeed from "./components/RssFeed";
 import WebringBar from "./components/WebringBar";
@@ -133,6 +134,7 @@ export function App() {
 	const [userStatus, setUserStatus] = useState<UserStatus | null>(null);
 	const [visitorToken, setVisitorToken] = useState<string | null>(null);
 	const layout = useLayoutMode();
+	const serviceStatuses = useServiceStatuses();
 	const t = useT();
 
 	useEffect(() => {
@@ -416,28 +418,33 @@ export function App() {
 	);
 
 	const stackCard = (
-		<Card title={t("page.myStack")}>
-			<div style={{ display: "inline-flex", flexDirection: "column" }}>
-				<StackInfo
-					items={[
-						{ src: go, label: "Go", description: t("stack.go") },
-						{
-							src: typescript,
-							label: "TypeScript",
-							description: t("stack.typescript"),
-						},
-						{ src: ansible, label: "Ansible", description: t("stack.ansible") },
-						{
-							src: gatus,
-							label: "Monitoring",
-							description: t("stack.monitoring"),
-						},
-						{ src: react, label: "ReactJS", description: t("stack.react") },
-						{ src: docker, label: "Docker", description: t("stack.docker") },
-					]}
-				/>
-			</div>
-		</Card>
+		<>
+			<Card title={t("page.myStack")}>
+				<div style={{ display: "inline-flex", flexDirection: "column" }}>
+					<StackInfo
+						items={[
+							{ src: go, label: "Go", description: t("stack.go") },
+							{
+								src: typescript,
+								label: "TypeScript",
+								description: t("stack.typescript"),
+							},
+							{ src: ansible, label: "Ansible", description: t("stack.ansible") },
+							{
+								src: gatus,
+								label: "Monitoring",
+								description: t("stack.monitoring"),
+							},
+							{ src: react, label: "ReactJS", description: t("stack.react") },
+							{ src: docker, label: "Docker", description: t("stack.docker") },
+						]}
+					/>
+				</div>
+			</Card>
+			<Card title={t("page.selfhost")}>
+				<ServiceStatusRow statuses={serviceStatuses} locale={locale} />
+			</Card>
+		</>
 	);
 
 	const workingCard = (

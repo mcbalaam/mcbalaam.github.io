@@ -1,4 +1,11 @@
-import { ArrowRight, ArrowUpRight, Languages, Mail, QrCode, Send } from "lucide-react";
+import {
+	ArrowRight,
+	ArrowUpRight,
+	Languages,
+	Mail,
+	QrCode,
+	Send,
+} from "lucide-react";
 import { Badge, Button, Card, Timestamp, Tooltip } from "@mcbalaam/razdor-ui";
 import { useT } from "../../translate";
 import ColorPicker from "../ColorPicker";
@@ -83,7 +90,8 @@ export default function ProfileCard({
 					GitHub <ArrowUpRight size={12} />
 				</Badge>
 				<Badge href="mailto:mcbalaam@proton.me">
-					<Mail size={14} aria-hidden="true" /> ProtonMail <ArrowUpRight size={12} />
+					<Mail size={14} aria-hidden="true" /> ProtonMail{" "}
+					<ArrowUpRight size={12} />
 				</Badge>
 				<Badge href="https://steamcommunity.com/id/mcbalaam/" src={steam}>
 					Steam <ArrowUpRight size={12} />
@@ -103,7 +111,13 @@ export default function ProfileCard({
 				<Button
 					className="bounty-button"
 					color="secondary"
-					onClick={() => window.open("https://t.me/mcbalaam", "_blank", "noopener,noreferrer")}
+					onClick={() =>
+						window.open(
+							"https://t.me/mcbalaam",
+							"_blank",
+							"noopener,noreferrer",
+						)
+					}
 					icon={Send}
 				>
 					<span className="bounty-button-labels">

@@ -1,0 +1,85 @@
+.service-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: start;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.service-status-item {
+  position: relative;
+}
+
+.service-status-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.service-status-icon img {
+  object-fit: contain;
+}
+
+.service-status-tooltip {
+  position: absolute;
+  z-index: 1;
+  inset-block-end: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 9rem;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 6px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  font-size: 12px;
+  text-align: center;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.service-status-tooltip strong {
+  display: block;
+}
+
+.service-status-tooltip [data-latency="fast"] {
+  color: #6ddd8b;
+}
+
+.service-status-tooltip [data-latency="medium"] {
+  color: #f4d35e;
+}
+
+.service-status-tooltip [data-latency="slow"] {
+  color: #ff8484;
+}
+
+:root[data-theme="light"] .service-status-tooltip [data-latency="fast"] {
+  color: #176939;
+}
+
+:root[data-theme="light"] .service-status-tooltip [data-latency="medium"] {
+  color: #775500;
+}
+
+:root[data-theme="light"] .service-status-tooltip [data-latency="slow"] {
+  color: #af2727;
+}
+
+.service-status-icon:focus-visible + .service-status-tooltip,
+.service-status-item:hover > .service-status-tooltip {
+  visibility: visible;
+}
+
+.service-status-item:hover > .service-status-tooltip {
+  z-index: 2;
+}
